@@ -59,7 +59,7 @@ function renderCart(){
 function openCart(){document.querySelector("#cart-overlay").hidden=false;}
 function closeCart(){document.querySelector("#cart-overlay").hidden=true;}
 categoriesEl.addEventListener("click",e=>{const c=e.target.closest("[data-category]");const g=e.target.closest("[data-pizza-group]");if(c){activeCategory=c.dataset.category;renderCategories();renderProducts();}if(g){activePizzaGroup=g.dataset.pizzaGroup;renderProducts();}});
-productsEl.addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(b)addToCart(b.dataset.add);});
+productsEl.addEventListener("click",e=>{const g=e.target.closest("[data-pizza-group]");if(g){activePizzaGroup=g.dataset.pizzaGroup;renderProducts();return;}const b=e.target.closest("[data-add]");if(b)addToCart(b.dataset.add);});
 cartItemsEl.addEventListener("click",e=>{const b=e.target.closest("[data-change]");if(b)changeQuantity(b.dataset.change,Number(b.dataset.delta));});
 document.querySelector("#open-cart").addEventListener("click",openCart);document.querySelector("#close-cart").addEventListener("click",closeCart);
 document.querySelector("#cart-overlay").addEventListener("click",e=>{if(e.target.id==="cart-overlay")closeCart();});
