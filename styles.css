@@ -98,3 +98,36 @@ body.dark{--ink:#f5eaf0;--muted:#c6b5bc;--paper:#241a20;--cream:#171218;--line:#
 body.dark .site-header,body.dark .theme-button,body.dark .cart-button,body.dark .pizza-category-card,body.dark .pizza-size-card,body.dark .pizza-flavor-card,body.dark .pizza-summary{background:#241a20;color:#f5eaf0;border-color:#493540}
 body.dark .pizza-category-card.active,body.dark .pizza-size-card.active,body.dark .pizza-flavor-card.active{background:#39232d;border-color:#bd526f}
 body.dark .pizza-category-card small,body.dark .pizza-size-card span,body.dark .pizza-size-card small,body.dark .pizza-hint,body.dark .pizza-summary>p:not(.summary-kicker){color:#c6b5bc}
+
+/* Correção de distribuição dos cartões em celular e desktop */
+.pizza-category-grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.pizza-category-card{width:100%;min-width:0;overflow-wrap:anywhere}
+.pizza-category-card strong{max-width:100%;font-size:clamp(17px,2vw,25px);line-height:1.15;overflow-wrap:anywhere}
+.pizza-category-card small{font-size:clamp(13px,1.5vw,17px);line-height:1.35;overflow-wrap:anywhere}
+.pizza-size-grid{grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;gap:14px}
+.pizza-size-card{width:100%;min-width:0;min-height:270px;padding:20px 8px;gap:10px}
+.pizza-size-card.active{padding:18px 6px}
+.pizza-size-icon{width:clamp(58px,7vw,94px);height:clamp(58px,7vw,94px);max-width:100%;flex:none}
+.pizza-size-card strong{font-size:clamp(16px,1.6vw,22px);text-align:center;overflow-wrap:anywhere}
+.pizza-size-card span{font-size:clamp(14px,1.4vw,18px)}
+.pizza-size-card small{font-size:clamp(12px,1.2vw,15px);line-height:1.3}
+@media(max-width:700px){
+ .pizza-category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .pizza-category-card{min-height:150px;padding:17px 14px;gap:9px}
+ .pizza-category-card.active{padding:15px 12px}
+ .pizza-category-card>span{font-size:30px}
+ .pizza-category-card strong{font-size:clamp(16px,4.5vw,20px);white-space:normal}
+ .pizza-category-card small{font-size:clamp(12px,3.4vw,14px);white-space:normal}
+ .pizza-size-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .pizza-size-card{min-height:220px;padding:15px 8px;gap:8px}
+ .pizza-size-card.active{padding:13px 6px}
+ .pizza-size-icon{width:76px;height:76px}
+ .pizza-size-card strong{font-size:18px}
+ .pizza-size-card span{font-size:16px}
+ .pizza-size-card small{font-size:13px}
+}
+@media(min-width:701px) and (max-width:1050px){.pizza-size-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Marca: reserva espaço para o logotipo original enviado pela loja */
+.brand-mark{width:76px;height:54px;flex:0 0 76px;border-radius:0;background:transparent;font-size:0}
+.brand-mark img{display:block;width:100%;height:100%;object-fit:contain}
+@media(max-width:700px){.brand-mark{width:56px;height:44px;flex-basis:56px}.brand strong{font-size:18px}}
