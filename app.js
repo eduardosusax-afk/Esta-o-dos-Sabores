@@ -1,5 +1,5 @@
 // Cardápio inicial baseado nas opções e valores já definidos com a loja.
-const WHATSAPP_NUMBER = "5593984003445";
+const WHATSAPP_NUMBER = "5593991045803";
 const PIZZA_TRAD = ["Calabresa","Bacon","Frango","Palmito","Presunto","Quatro Estações"];
 const PIZZA_ESP = ["Estrogonofe de carne","Nordestina","Portuguesa","Moda da Casa"];
 const PIZZA_DOCE = ["Brigadeiro","Prestígio","Romeu e Julieta","Tentação"];
