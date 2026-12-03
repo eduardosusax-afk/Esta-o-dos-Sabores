@@ -4,6 +4,8 @@ const PIZZA_TRAD = ["Calabresa","Bacon","Frango","Palmito","Presunto","Quatro Es
 const PIZZA_ESP = ["Estrogonofe de carne","Nordestina","Portuguesa","Moda da Casa"];
 const PIZZA_DOCE = ["Brigadeiro","Prestígio","Romeu e Julieta","Tentação"];
 const PIZZA_SIZES = ["Pequena","Média","Grande","Família","Gigante"];
+const PIZZA_SLICES = [6,8,8,14,16];
+const selectedSizes = {};
 const TRAD_PRICES = [50,60,70,80,90];
 const ESP_PRICES = [60,70,80,90,100];
 const PRODUCTS = [
@@ -25,6 +27,10 @@ const productsEl=document.querySelector("#products"), categoriesEl=document.quer
 function renderCategories(){
   categoriesEl.innerHTML=CATEGORIES.map(c=>`<button class="category-button ${activeCategory===c?"active":""}" data-category="${c}">${c}</button>`).join("");
 }
+function pizzaIcon(slices){
+  const spokes=Array.from({length:slices},(_,i)=>{const a=(Math.PI*2*i/slices)-Math.PI/2;return `<line x1="16" y1="16" x2="${(16+13*Math.cos(a)).toFixed(2)}" y2="${(16+13*Math.sin(a)).toFixed(2)}"/>`;}).join("");
+  return `<svg class="pizza-size-icon" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#f7b45f" stroke="#a94b2a" stroke-width="1.5"/><circle cx="16" cy="16" r="11.5" fill="#e96b3a"/>${spokes.replaceAll("<line","<line")}</svg>`.replace(/<line/g,'<line stroke="#fff1d6" stroke-width="1.15"');
+}
 function renderProducts(){
   if(activeCategory==="Picolés"){
     productsEl.innerHTML='<div class="category-note"><h3>Picolés</h3><p>Esta aba já está preparada. Falta inserir os nomes e preços exatos dos sabores para não publicar informações erradas.</p></div>';return;
@@ -36,7 +42,7 @@ function renderProducts(){
     list=list.filter(p=>p.group===activePizzaGroup);
   }
   productsEl.innerHTML=subnav+(list.map(p=>{
-    const sizes=p.prices?`<label class="size-label">Tamanho<select class="size-select" data-size-for="${p.id}">${PIZZA_SIZES.map((s,i)=>`<option value="${i}">${s} • ${money(p.prices[i])}</option>`).join("")}</select></label>`:"";
+    const sizes=p.prices?`<div class="size-label">Escolha o tamanho</div><div class="pizza-size-options" data-size-for="${p.id}">${PIZZA_SIZES.map((size,i)=>`<button type="button" class="pizza-size-option ${Number(selectedSizes[p.id]||0)===i?"selected":""}" data-size-index="${i}" aria-pressed="${Number(selectedSizes[p.id]||0)===i}">${pizzaIcon(PIZZA_SLICES[i])}<span class="pizza-size-name">${size}</span><strong>${money(p.prices[i])}</strong><small>${PIZZA_SLICES[i]} fatias</small></button>`).join("")}</div>`:"";
     const price=p.prices? p.prices[0]:p.price;
     const priceLabel=p.prices?money(price)+" a partir de":p.unit?money(price)+"/"+p.unit:money(price);
     return `<article class="product-card"><div class="product-art" aria-hidden="true">${p.emoji}</div><div class="product-info"><h3>${escapeHtml(p.name)}</h3><p>${escapeHtml(p.description)}</p>${sizes}<div class="product-bottom"><span class="price">${priceLabel}</span><button class="add-button" data-add="${p.id}" aria-label="Adicionar ${escapeHtml(p.name)}">+</button></div></div></article>`;
@@ -46,7 +52,7 @@ function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":
 function addToCart(id){
   const p=PRODUCTS.find(x=>x.id===id);if(!p)return;
   let sizeIndex=0, name=p.name, price=p.price;
-  if(p.prices){sizeIndex=Number(document.querySelector(`[data-size-for="${id}"]`)?.value||0);name+=` (${PIZZA_SIZES[sizeIndex]})`;price=p.prices[sizeIndex];}
+  if(p.prices){sizeIndex=Number(selectedSizes[id]||0);name+=` (${PIZZA_SIZES[sizeIndex]}, ${PIZZA_SLICES[sizeIndex]} fatias)`;price=p.prices[sizeIndex];}
   const key=id+"-"+sizeIndex, item=cart.find(x=>x.key===key);
   item?item.quantity++:cart.push({key,id,name,price,quantity:1,unit:p.unit||""});renderCart();
 }
@@ -59,7 +65,7 @@ function renderCart(){
 function openCart(){document.querySelector("#cart-overlay").hidden=false;}
 function closeCart(){document.querySelector("#cart-overlay").hidden=true;}
 categoriesEl.addEventListener("click",e=>{const c=e.target.closest("[data-category]");const g=e.target.closest("[data-pizza-group]");if(c){activeCategory=c.dataset.category;renderCategories();renderProducts();}if(g){activePizzaGroup=g.dataset.pizzaGroup;renderProducts();}});
-productsEl.addEventListener("click",e=>{const g=e.target.closest("[data-pizza-group]");if(g){activePizzaGroup=g.dataset.pizzaGroup;renderProducts();return;}const b=e.target.closest("[data-add]");if(b)addToCart(b.dataset.add);});
+productsEl.addEventListener("click",e=>{const g=e.target.closest("[data-pizza-group]");if(g){activePizzaGroup=g.dataset.pizzaGroup;renderProducts();return;}const size=e.target.closest("[data-size-index]");if(size){const holder=size.closest("[data-size-for]");selectedSizes[holder.dataset.sizeFor]=Number(size.dataset.sizeIndex);renderProducts();return;}const b=e.target.closest("[data-add]");if(b)addToCart(b.dataset.add);});
 cartItemsEl.addEventListener("click",e=>{const b=e.target.closest("[data-change]");if(b)changeQuantity(b.dataset.change,Number(b.dataset.delta));});
 document.querySelector("#open-cart").addEventListener("click",openCart);document.querySelector("#close-cart").addEventListener("click",closeCart);
 document.querySelector("#cart-overlay").addEventListener("click",e=>{if(e.target.id==="cart-overlay")closeCart();});
