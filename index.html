@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17130f">
+  <meta name="description" content="Peça pizzas, sorvetes, picolés e lanches na Estação dos Sabores.">
+  <title>Estação dos Sabores</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="Estação dos Sabores, início">
+      <span class="brand-mark">ES</span>
+      <span><strong>Estação</strong><small>dos Sabores</small></span>
+    </a>
+    <button class="cart-button" id="open-cart" aria-label="Abrir carrinho">Carrinho <span id="cart-count">0</span></button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">SEU MOMENTO MAIS GOSTOSO</p>
+      <h1>Seu próximo sabor favorito está <em>aqui.</em></h1>
+      <p class="hero-copy">Pizzas, sorvetes, picolés e lanches para deixar o seu dia mais gostoso.</p>
+      <a class="primary-button" href="#cardapio">Explorar cardápio</a>
+    </section>
+
+    <section class="menu-section" id="cardapio">
+      <div class="section-heading">
+        <div><p class="eyebrow">ESCOLHA O QUE VAI PEDIR</p><h2>Nosso cardápio</h2></div>
+        <p>Adicione seus favoritos ao carrinho e finalize seu pedido pelo WhatsApp.</p>
+      </div>
+      <nav class="categories" id="categories" aria-label="Categorias do cardápio"></nav>
+      <div class="product-grid" id="products">
+        <p class="empty-menu">Estamos preparando nosso cardápio. Em breve você poderá fazer seu pedido por aqui!</p>
+      </div>
+    </section>
+  </main>
+
+  <footer><strong>Estação dos Sabores</strong><span>Feito para matar sua vontade de coisa boa.</span></footer>
+
+  <div class="cart-overlay" id="cart-overlay" hidden>
+    <section class="cart-panel" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+      <div class="cart-heading"><div><p class="eyebrow">SEU PEDIDO</p><h2 id="cart-title">Carrinho</h2></div><button class="icon-button" id="close-cart" aria-label="Fechar carrinho">×</button></div>
+      <div id="cart-items" class="cart-items"><p class="cart-empty">Seu carrinho está vazio.</p></div>
+      <div class="cart-footer"><div class="total-row"><span>Total</span><strong id="cart-total">R$ 0,00</strong></div><button class="primary-button checkout-button" id="checkout">Finalizar pelo WhatsApp</button><small>O pedido será enviado para confirmação pelo WhatsApp.</small></div>
+    </section>
+  </div>
+</body>
+</html>
