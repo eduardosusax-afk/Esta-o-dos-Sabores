@@ -33,3 +33,14 @@
   .product-card:hover{transform:translateY(-4px);box-shadow:0 12px 28px #42142612}
   .add-button:hover{background:var(--orange-dark)}
 }
+
+/* Seletor visual de tamanhos de pizza com ícones de fatias */
+.pizza-size-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:8px}
+.pizza-size-option{min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 3px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);cursor:pointer;transition:.18s}
+.pizza-size-option.selected{border:1.5px solid var(--wine);background:#fff5f3;box-shadow:inset 0 0 0 1px var(--wine)}
+.pizza-size-icon{width:27px;height:27px;display:block}
+.pizza-size-name{font-size:11px;font-weight:700;white-space:nowrap}
+.pizza-size-option strong{font-size:11px;color:var(--wine)}
+.pizza-size-option small{font-size:9px;color:var(--muted)}
+.product-info .size-label{margin-top:13px}
+@media(max-width:520px){.pizza-size-options{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.pizza-size-option{padding:7px 2px}.pizza-size-name{font-size:10px}.pizza-size-option strong{font-size:10px}.pizza-size-option small{font-size:9px}}
