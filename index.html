@@ -12,14 +12,14 @@
 <body>
   <header class="site-header">
     <a class="brand" href="#" aria-label="Estação dos Sabores, início">
-      <span class="brand-mark">ES</span>
+      <span class="brand-mark">🍕</span>
       <span><strong>Estação</strong><small>dos Sabores</small></span>
     </a>
-    <button class="cart-button" id="open-cart" aria-label="Abrir carrinho">Carrinho <span id="cart-count">0</span></button>
+    <div class="header-actions"><button class="theme-button" id="theme-toggle" type="button">☾ <span>Escura</span></button><button class="cart-button" id="open-cart" aria-label="Abrir carrinho">Carrinho <span id="cart-count">0</span></button></div>
   </header>
 
   <main>
-    <section class="hero">
+    <section class="hero" hidden>
       <p class="eyebrow">SEU MOMENTO MAIS GOSTOSO</p>
       <h1>Seu próximo sabor favorito está <em>aqui.</em></h1>
       <p class="hero-copy">Pizzas, sorvetes, picolés e lanches para deixar o seu dia mais gostoso.</p>
@@ -28,7 +28,7 @@
 
     <section class="menu-section" id="cardapio">
       <div class="section-heading">
-        <div><p class="eyebrow">ESCOLHA O QUE VAI PEDIR</p><h2>Nosso cardápio</h2></div>
+        <div><p class="eyebrow">MONTE DO SEU JEITO</p><h2>Monte sua pizza</h2></div>
         <p>Adicione seus favoritos ao carrinho e finalize seu pedido pelo WhatsApp.</p>
       </div>
       <nav class="categories" id="categories" aria-label="Categorias do cardápio"></nav>
@@ -47,5 +47,6 @@
       <div class="cart-footer"><div class="total-row"><span>Total</span><strong id="cart-total">R$ 0,00</strong></div><button class="primary-button checkout-button" id="checkout">Finalizar pelo WhatsApp</button><small>O pedido será enviado para confirmação pelo WhatsApp.</small></div>
     </section>
   </div>
+<script>document.addEventListener("DOMContentLoaded",()=>{const b=document.querySelector("#theme-toggle");if(b)b.addEventListener("click",()=>{document.body.classList.toggle("dark");b.innerHTML=document.body.classList.contains("dark")?"☀ <span>Clara</span>":"☾ <span>Escura</span>";});});</script>
 </body>
 </html>
