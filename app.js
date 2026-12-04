@@ -31,7 +31,7 @@ function pizzaIcon(slices){
   const spokes=Array.from({length:slices},(_,i)=>{const a=(Math.PI*2*i/slices)-Math.PI/2;return `<line x1="16" y1="16" x2="${(16+13*Math.cos(a)).toFixed(2)}" y2="${(16+13*Math.sin(a)).toFixed(2)}"/>`;}).join("");
   return `<svg class="pizza-size-icon" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#f7b45f" stroke="#a94b2a" stroke-width="1.5"/><circle cx="16" cy="16" r="11.5" fill="#e96b3a"/>${spokes.replaceAll("<line","<line")}</svg>`.replace(/<line/g,'<line stroke="#fff1d6" stroke-width="1.15"');
 }
-let selectedPizzaGroup="Tradicionais", selectedPizzaSize=null, selectedPizzaFlavors=[];
+let selectedPizzaGroup=null, selectedPizzaSize=null, selectedPizzaFlavors=[];
 function renderProducts(){
   if(activeCategory==="Pizzas"){renderPizzaBuilder();return;}
   if(activeCategory==="Picolés"){
@@ -42,11 +42,11 @@ function renderProducts(){
 }
 function renderPizzaBuilder(){
   const groups=[{name:"Tradicionais",icon:"🍕",from:50},{name:"Especiais",icon:"⭐",from:60},{name:"Doces",icon:"🍫",from:50}];
-  const flavors=selectedPizzaGroup==="Tradicionais"?PIZZA_TRAD:selectedPizzaGroup==="Especiais"?PIZZA_ESP:PIZZA_DOCE;
+  const flavors=selectedPizzaGroup==="Tradicionais"?PIZZA_TRAD:selectedPizzaGroup==="Especiais"?PIZZA_ESP:selectedPizzaGroup==="Doces"?PIZZA_DOCE:[];
   const prices=selectedPizzaGroup==="Especiais"?ESP_PRICES:TRAD_PRICES;
-  const groupCards=groups.map(g=>`<button class="pizza-category-card ${selectedPizzaGroup===g.name?"active":""}" data-pizza-group="${g.name}"><span>${g.icon}</span><strong>${g.name}</strong><small>${g.name==="Doces"?"Mesmo valor das tradicionais":"Preços a partir de "+money(g.from)}</small></button>`).join("");
-  const sizes=PIZZA_SIZES.map((name,i)=>`<button class="pizza-size-card ${selectedPizzaSize===i?"active":""}" data-pizza-size="${i}" aria-pressed="${selectedPizzaSize===i}">${pizzaIcon(PIZZA_SLICES[i])}<strong>${name}</strong><span>${money(prices[i])}</span><small>${PIZZA_SLICES[i]} fatias${i>=2?" bem servidas":""}</small></button>`).join("");
-  const flavorCards=flavors.map(name=>`<button class="pizza-flavor-card ${selectedPizzaFlavors.includes(name)?"active":""}" data-flavor="${escapeHtml(name)}" aria-pressed="${selectedPizzaFlavors.includes(name)}"><span>🍕</span><strong>${escapeHtml(name)}</strong><small>${selectedPizzaFlavors.includes(name)?"Selecionado ✓":"Selecionar sabor"}</small></button>`).join("");
+  const groupCards=groups.map(g=>`<button class="pizza-category-card ${selectedPizzaGroup===g.name?"active":""}" data-pizza-group="${g.name}" aria-pressed="${selectedPizzaGroup===g.name}"><span>${g.icon}</span><strong>${g.name==="Tradicionais"?"Pizza tradicional":g.name==="Especiais"?"Pizza especial":"Pizza doce"}</strong><small>${g.name==="Doces"?"Mesmo valor das tradicionais":"Preços a partir de "+money(g.from)}</small></button>`).join("");
+  const sizes=selectedPizzaGroup?PIZZA_SIZES.map((name,i)=>`<button class="pizza-size-card ${selectedPizzaSize===i?"active":""}" data-pizza-size="${i}" aria-pressed="${selectedPizzaSize===i}">${pizzaIcon(PIZZA_SLICES[i])}<strong>${name}</strong><span>${money(prices[i])}</span><small>${PIZZA_SLICES[i]} fatias${i>=2?" bem servidas":""}</small></button>`).join(""):'<p class="pizza-hint">Selecione primeiro o tipo de pizza para ver os tamanhos.</p>';
+  const flavorCards=selectedPizzaGroup?flavors.map(name=>`<button class="pizza-flavor-card ${selectedPizzaFlavors.includes(name)?"active":""}" data-flavor="${escapeHtml(name)}" aria-pressed="${selectedPizzaFlavors.includes(name)}"><strong>${escapeHtml(name)}</strong><small>${selectedPizzaFlavors.includes(name)?"Selecionado ✓":"Selecionar sabor"}</small></button>`).join(""):'<p class="pizza-hint">Os sabores aparecerão depois que você escolher o tipo de pizza.</p>';
   const price=selectedPizzaSize===null?0:prices[selectedPizzaSize];
   const ready=selectedPizzaSize!==null&&selectedPizzaFlavors.length>0;
   productsEl.innerHTML=`
@@ -64,14 +64,15 @@ function addToCart(id){
   item?item.quantity++:cart.push({key,id,name:p.name,price:p.price,quantity:1,unit:p.unit||""});renderCart();
 }
 function addCustomPizza(){
-  if(selectedPizzaSize===null||!selectedPizzaFlavors.length)return;
+  if(!selectedPizzaGroup||selectedPizzaSize===null||!selectedPizzaFlavors.length)return;
   const prices=selectedPizzaGroup==="Especiais"?ESP_PRICES:TRAD_PRICES;
   const price=prices[selectedPizzaSize];
-  const name=`Pizza ${selectedPizzaGroup} - ${PIZZA_SIZES[selectedPizzaSize]} (${PIZZA_SLICES[selectedPizzaSize]} fatias): ${selectedPizzaFlavors.join(", ")}`;
+  const groupLabel=selectedPizzaGroup==="Tradicionais"?"Pizza tradicional":selectedPizzaGroup==="Especiais"?"Pizza especial":"Pizza doce";
+  const name=`${groupLabel} - ${PIZZA_SIZES[selectedPizzaSize]} (${PIZZA_SLICES[selectedPizzaSize]} fatias): ${selectedPizzaFlavors.join(", ")}`;
   const key="custom-"+Date.now();
   cart.push({key,id:key,name,price,quantity:1});
   renderCart();
-  selectedPizzaSize=null;selectedPizzaFlavors=[];renderProducts();
+  selectedPizzaGroup=null;selectedPizzaSize=null;selectedPizzaFlavors=[];renderProducts();
 }
 function changeQuantity(key,delta){const item=cart.find(x=>x.key===key);if(!item)return;item.quantity+=delta;if(item.quantity<=0)cart=cart.filter(x=>x.key!==key);renderCart();}
 function renderCart(){
