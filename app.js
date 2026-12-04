@@ -75,7 +75,10 @@ function addCustomPizza(){
 }
 function changeQuantity(key,delta){const item=cart.find(x=>x.key===key);if(!item)return;item.quantity+=delta;if(item.quantity<=0)cart=cart.filter(x=>x.key!==key);renderCart();}
 function renderCart(){
-  document.querySelector("#cart-count").textContent=cart.reduce((s,x)=>s+x.quantity,0);
+  const count=cart.reduce((s,x)=>s+x.quantity,0);
+  document.querySelector("#cart-count").textContent=count;
+  const floatingCount=document.querySelector("#floating-cart-count");
+  if(floatingCount)floatingCount.textContent=count===1?"1 item":`${count} itens`;
   cartItemsEl.innerHTML=cart.length?cart.map(p=>`<div class="cart-line"><div><strong>${escapeHtml(p.name)}</strong><small>${money(p.price)} ${p.unit?"/"+p.unit:"cada"}</small></div><div class="quantity"><button data-change="${p.key}" data-delta="-1">−</button><strong>${p.quantity}</strong><button data-change="${p.key}" data-delta="1">+</button></div></div>`).join(""):'<p class="cart-empty">Seu carrinho está vazio.</p>';
   document.querySelector("#cart-total").textContent=money(cart.reduce((s,p)=>s+p.price*p.quantity,0));
 }
@@ -90,7 +93,7 @@ productsEl.addEventListener("click",e=>{
   const b=e.target.closest("[data-add]");if(b)addToCart(b.dataset.add);
 });
 cartItemsEl.addEventListener("click",e=>{const b=e.target.closest("[data-change]");if(b)changeQuantity(b.dataset.change,Number(b.dataset.delta));});
-document.querySelector("#open-cart").addEventListener("click",openCart);document.querySelector("#close-cart").addEventListener("click",closeCart);
+document.querySelector("#open-cart").addEventListener("click",openCart);document.querySelector("#floating-cart").addEventListener("click",openCart);document.querySelector("#close-cart").addEventListener("click",closeCart);
 document.querySelector("#cart-overlay").addEventListener("click",e=>{if(e.target.id==="cart-overlay")closeCart();});
 document.querySelector("#checkout").addEventListener("click",()=>{
   if(!cart.length){alert("Adicione pelo menos um produto ao carrinho.");return;}
