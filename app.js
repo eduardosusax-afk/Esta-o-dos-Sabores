@@ -32,8 +32,10 @@ function pizzaIcon(slices){
   return `<svg class="pizza-size-icon" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#f7b45f" stroke="#a94b2a" stroke-width="1.5"/><circle cx="16" cy="16" r="11.5" fill="#e96b3a"/>${spokes.replaceAll("<line","<line")}</svg>`.replace(/<line/g,'<line stroke="#fff1d6" stroke-width="1.15"');
 }
 let selectedPizzaGroups=[], selectedPizzaSize=null, selectedPizzaFlavors=[];
-const hasSpecialFlavor=()=>selectedPizzaFlavors.some(name=>PIZZA_ESP.includes(name));
-const selectedPizzaPrices=()=>hasSpecialFlavor()?ESP_PRICES:TRAD_PRICES;
+const normalizeFlavor=name=>String(name).normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().trim();
+const hasSpecialFlavor=()=>selectedPizzaFlavors.some(name=>PIZZA_ESP.some(special=>normalizeFlavor(name)===normalizeFlavor(special)));
+const isSpecialPizza=()=>selectedPizzaGroups.includes("Especiais")||hasSpecialFlavor();
+const selectedPizzaPrices=()=>isSpecialPizza()?ESP_PRICES:TRAD_PRICES;
 function renderProducts(){
   if(activeCategory==="Pizzas"){renderPizzaBuilder();return;}
   if(activeCategory==="Picolés"){
@@ -45,7 +47,7 @@ function renderProducts(){
 function renderPizzaBuilder(){
   const groups=[{name:"Tradicionais",icon:"🍕",from:50},{name:"Especiais",icon:"⭐",from:60},{name:"Doces",icon:"🍫",from:50}];
   const flavors=[...(selectedPizzaGroups.includes("Tradicionais")?PIZZA_TRAD:[]),...(selectedPizzaGroups.includes("Especiais")?PIZZA_ESP:[]),...(selectedPizzaGroups.includes("Doces")?PIZZA_DOCE:[])];
-  const prices=hasSpecialFlavor()?ESP_PRICES:TRAD_PRICES;
+  const prices=selectedPizzaPrices();
   const groupCards=groups.map(g=>`<button class="pizza-category-card ${selectedPizzaGroups.includes(g.name)?"active":""}" data-pizza-group="${g.name}" aria-pressed="${selectedPizzaGroups.includes(g.name)}"><span>${g.icon}</span><strong>${g.name==="Tradicionais"?"Pizza tradicional":g.name==="Especiais"?"Pizza especial":"Pizza doce"}</strong><small>${g.name==="Doces"?"Mesmo valor das tradicionais":"Preços a partir de "+money(g.from)}</small></button>`).join("");
   const sizes=selectedPizzaGroups.length?PIZZA_SIZES.map((name,i)=>`<button class="pizza-size-card ${selectedPizzaSize===i?"active":""}" data-pizza-size="${i}" aria-pressed="${selectedPizzaSize===i}">${pizzaIcon(PIZZA_SLICES[i])}<strong>${name}</strong><span>${money(prices[i])}</span><small>${PIZZA_SLICES[i]} fatias${i>=2?" bem servidas":""}</small></button>`).join(""):'<p class="pizza-hint">Selecione primeiro o tipo de pizza para ver os tamanhos.</p>';
   const flavorCards=selectedPizzaGroups.length?flavors.map(name=>`<button class="pizza-flavor-card ${selectedPizzaFlavors.includes(name)?"active":""}" data-flavor="${escapeHtml(name)}" aria-pressed="${selectedPizzaFlavors.includes(name)}"><strong>${escapeHtml(name)}</strong><small>${selectedPizzaFlavors.includes(name)?"Selecionado ✓":"Selecionar sabor"}</small></button>`).join(""):'<p class="pizza-hint">Os sabores aparecerão depois que você escolher o tipo de pizza.</p>';
@@ -68,8 +70,8 @@ function addToCart(id){
 function addCustomPizza(){
   if(!selectedPizzaGroups.length||selectedPizzaSize===null||!selectedPizzaFlavors.length)return;
   const isSweet=selectedPizzaGroups.includes("Doces");
-  const isSpecial=hasSpecialFlavor();
-  const prices=isSpecial?ESP_PRICES:TRAD_PRICES;
+  const isSpecial=isSpecialPizza();
+  const prices=selectedPizzaPrices();
   const price=prices[selectedPizzaSize];
   const hasSavory=selectedPizzaGroups.includes("Tradicionais")||selectedPizzaGroups.includes("Especiais");
   const groupLabel=isSweet&&hasSavory?"Pizza mista":isSweet?"Pizza doce":isSpecial?"Pizza especial":"Pizza tradicional";
