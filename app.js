@@ -55,7 +55,7 @@ function renderPizzaBuilder(){
     <div class="pizza-builder">
       <div class="pizza-category-grid">${groupCards}</div>
       <section class="pizza-step"><h2>2. Escolha o tamanho</h2><div class="pizza-size-grid">${sizes}</div></section>
-      <section class="pizza-step"><h2>3. Escolha os sabores</h2><p class="pizza-hint">Você pode misturar sabores tradicionais e especiais. Até quatro sabores por pizza. Se escolher um sabor especial, vale o preço de pizza especial.</p><div class="pizza-flavor-grid">${flavorCards}</div></section>
+      <section class="pizza-step"><h2>3. Escolha os sabores</h2><p class="pizza-hint">Você pode misturar sabores doces, tradicionais e especiais. Até quatro sabores por pizza. Se escolher um sabor especial, vale o preço de pizza especial.</p><div class="pizza-flavor-grid">${flavorCards}</div></section>
       <section class="pizza-summary"><p class="summary-kicker">SUA PIZZA</p><h3>${selectedPizzaSize===null?"Nenhum tamanho":PIZZA_SIZES[selectedPizzaSize]}</h3><p>${selectedPizzaFlavors.length?selectedPizzaFlavors.join(" • "):"Nenhum sabor selecionado."}</p><span class="summary-price-label">Valor da pizza</span><strong class="summary-price">${money(price)}</strong><button class="primary-button pizza-add-button" data-add-custom-pizza ${ready?"":"disabled"}>Adicionar pizza ao carrinho</button></section>
     </div>`;
 }
@@ -71,7 +71,8 @@ function addCustomPizza(){
   const isSpecial=hasSpecialFlavor();
   const prices=isSpecial?ESP_PRICES:TRAD_PRICES;
   const price=prices[selectedPizzaSize];
-  const groupLabel=isSweet?"Pizza doce":isSpecial?"Pizza especial":"Pizza tradicional";
+  const hasSavory=selectedPizzaGroups.includes("Tradicionais")||selectedPizzaGroups.includes("Especiais");
+  const groupLabel=isSweet&&hasSavory?"Pizza mista":isSweet?"Pizza doce":isSpecial?"Pizza especial":"Pizza tradicional";
   const name=`${groupLabel} - ${PIZZA_SIZES[selectedPizzaSize]} (${PIZZA_SLICES[selectedPizzaSize]} fatias): ${selectedPizzaFlavors.join(", ")}`;
   const key="custom-"+Date.now();
   cart.push({key,id:key,name,price,quantity:1});
@@ -91,7 +92,7 @@ function openCart(){document.querySelector("#cart-overlay").hidden=false;}
 function closeCart(){document.querySelector("#cart-overlay").hidden=true;}
 categoriesEl.addEventListener("click",e=>{const c=e.target.closest("[data-category]");const g=e.target.closest("[data-pizza-group]");if(c){activeCategory=c.dataset.category;renderCategories();renderProducts();}if(g){activePizzaGroup=g.dataset.pizzaGroup;renderProducts();}});
 productsEl.addEventListener("click",e=>{
-  const group=e.target.closest("[data-pizza-group]");if(group){const name=group.dataset.pizzaGroup;if(name==="Doces"){selectedPizzaGroups=selectedPizzaGroups.includes("Doces")?[]:["Doces"];}else{selectedPizzaGroups=selectedPizzaGroups.filter(x=>x!=="Doces");selectedPizzaGroups=selectedPizzaGroups.includes(name)?selectedPizzaGroups.filter(x=>x!==name):[...selectedPizzaGroups,name];}selectedPizzaSize=null;selectedPizzaFlavors=[];renderProducts();return;}
+  const group=e.target.closest("[data-pizza-group]");if(group){const name=group.dataset.pizzaGroup;selectedPizzaGroups=selectedPizzaGroups.includes(name)?selectedPizzaGroups.filter(x=>x!==name):[...selectedPizzaGroups,name];selectedPizzaSize=null;selectedPizzaFlavors=[];renderProducts();return;}
   const size=e.target.closest("[data-pizza-size]");if(size){selectedPizzaSize=Number(size.dataset.pizzaSize);renderProducts();return;}
   const flavor=e.target.closest("[data-flavor]");if(flavor){const name=flavor.dataset.flavor;if(selectedPizzaFlavors.includes(name))selectedPizzaFlavors=selectedPizzaFlavors.filter(x=>x!==name);else if(selectedPizzaFlavors.length<4)selectedPizzaFlavors.push(name);else alert("Você pode escolher no máximo quatro sabores.");renderProducts();return;}
   if(e.target.closest("[data-add-custom-pizza]")){addCustomPizza();return;}
